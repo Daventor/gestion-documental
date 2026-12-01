@@ -1,0 +1,34 @@
+name: Validar documentación
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Comprobar archivos obligatorios
+        run: |
+          test -f README.md
+          test -f .gitignore
+          test -d documentacion
+
+      - name: Buscar marcadores de conflicto olvidados
+        run: |
+          if grep -rnE '^(<<<<<<<|>>>>>>>)' --exclude-dir=.git .; then
+            echo "Hay marcadores de conflicto sin resolver"
+            exit 1
+          fi
+
+      - name: Buscar contraseñas escritas en claro
+        run: |
+          if grep -rniE 'password\s*=' --exclude-dir=.git .; then
+            echo "Parece que hay una contraseña en el repositorio"
+            exit 1
+          fi
